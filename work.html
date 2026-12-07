@@ -16,6 +16,8 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .netbox{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:16px;}
   .netbox b{font-family:'Fredoka',sans-serif;font-size:20px;color:var(--primary-d);}
+  .sub-h{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:var(--ink);margin:18px 0 6px;display:flex;align-items:center;gap:6px;}
+  .sub-h:first-child{margin-top:0;}
 </style>
 </head>
 <body>
@@ -60,14 +62,66 @@
   <!-- ===== CÁ NHÂN ===== -->
   <div id="sec-profile" style="display:none">
     <div class="card">
-      <h3>👤 Thông tin cá nhân</h3>
-      <label class="f">Họ và tên</label><input id="pfName" placeholder="VD: Nguyễn Văn A" autocomplete="off">
-      <label class="f">Chức vụ</label><input id="pfTitle" placeholder="VD: Nhân viên kinh doanh" autocomplete="off">
-      <label class="f">Công ty</label><input id="pfCompany" placeholder="VD: Công ty ABC" autocomplete="off">
-      <label class="f">Phòng ban</label><input id="pfDept" placeholder="VD: Kinh doanh" autocomplete="off">
-      <label class="f">Mã nhân viên</label><input id="pfEmp" placeholder="VD: NV001" autocomplete="off">
-      <label class="f">Ngày vào làm</label><input id="pfStart" type="date">
-      <div style="height:14px"></div>
+      <div class="sub-h">👤 Cơ bản</div>
+      <label class="f">Họ và tên</label><input id="pf_name" autocomplete="off">
+      <label class="f">Ngày sinh</label><input id="pf_dob" type="date">
+      <div class="row2">
+        <div><label class="f">Giới tính</label><select id="pf_gender"><option value="">—</option><option>Nữ</option><option>Nam</option><option>Khác</option></select></div>
+        <div><label class="f">Tình trạng hôn nhân</label><input id="pf_marital" autocomplete="off"></div>
+      </div>
+      <label class="f">Nơi sinh</label><input id="pf_birthPlace" autocomplete="off">
+      <label class="f">Nguyên quán</label><input id="pf_hometown" autocomplete="off">
+      <div class="row2">
+        <div><label class="f">Dân tộc</label><input id="pf_ethnic" autocomplete="off"></div>
+        <div><label class="f">Tôn giáo</label><input id="pf_religion" autocomplete="off"></div>
+      </div>
+      <label class="f">Quốc tịch</label><input id="pf_nationality" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <div class="sub-h">🪪 Giấy tờ</div>
+      <label class="f">Số CCCD / hộ chiếu</label><input id="pf_idNo" autocomplete="off">
+      <div class="row2">
+        <div><label class="f">Ngày cấp</label><input id="pf_idDate" type="date"></div>
+        <div><label class="f">Nơi cấp</label><input id="pf_idPlace" autocomplete="off"></div>
+      </div>
+      <div class="sub-h">🎓 Học vấn</div>
+      <label class="f">Trình độ học vấn</label><input id="pf_education" autocomplete="off">
+      <label class="f">Trình độ chuyên môn</label><input id="pf_major" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <div class="sub-h">📍 Liên hệ</div>
+      <label class="f">Địa chỉ thường trú</label><input id="pf_permAddr" autocomplete="off">
+      <label class="f">Địa chỉ tạm trú</label><input id="pf_tempAddr" autocomplete="off">
+      <div class="row2">
+        <div><label class="f">Điện thoại</label><input id="pf_phone" inputmode="tel" autocomplete="off"></div>
+        <div><label class="f">Email</label><input id="pf_email" inputmode="email" autocomplete="off"></div>
+      </div>
+      <label class="f">Thông tin xe (hiệu, biển số, màu, chủ xe)</label><input id="pf_vehicle" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <div class="sub-h">🏦 Ngân hàng</div>
+      <label class="f">Tên chủ tài khoản</label><input id="pf_bankOwner" autocomplete="off">
+      <div class="row2">
+        <div><label class="f">Số tài khoản</label><input id="pf_bankNo" inputmode="numeric" autocomplete="off"></div>
+        <div><label class="f">Ngân hàng</label><input id="pf_bankName" autocomplete="off"></div>
+      </div>
+      <label class="f">Chi nhánh</label><input id="pf_bankBranch" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <div class="sub-h">🏥 Bảo hiểm & thuế</div>
+      <label class="f">Số sổ BHXH</label><input id="pf_bhxh" autocomplete="off">
+      <label class="f">Số thẻ BHYT</label><input id="pf_bhyt" autocomplete="off">
+      <div class="row2">
+        <div><label class="f">Mã số thuế TNCN</label><input id="pf_tax" inputmode="numeric" autocomplete="off"></div>
+        <div><label class="f">Ngày cấp MST</label><input id="pf_taxDate" type="date"></div>
+      </div>
+      <label class="f">Nơi đăng ký khám chữa bệnh</label><input id="pf_hospital" autocomplete="off">
+      <label class="f">Mã bệnh viện</label><input id="pf_hospitalCode" autocomplete="off">
+      <div style="height:16px"></div>
       <button class="btn" onclick="saveProfile()">Lưu thông tin 💾</button>
     </div>
   </div>
@@ -170,16 +224,17 @@ function addLeave(){
 function delLeave(id){ confirmBox('Xoá ngày nghỉ này?', function(){ db.work.leave.items = db.work.leave.items.filter(i=>i.id!==id); saveDB(db); renderLeave(); toast('Đã xoá'); }, {emoji:'🗑️', title:'Xoá ngày nghỉ?', ok:'Xoá', danger:true}); }
 
 /* ========== CÁ NHÂN ========== */
+const PF = ['name','dob','gender','marital','birthPlace','hometown','ethnic','religion','nationality',
+  'idNo','idDate','idPlace','education','major','permAddr','tempAddr','phone','email','vehicle',
+  'bankOwner','bankNo','bankName','bankBranch','bhxh','bhyt','tax','taxDate','hospital','hospitalCode'];
 function fillProfile(){
-  const p = db.work.profile;
-  pfName.value=p.name; pfTitle.value=p.title; pfCompany.value=p.company;
-  pfDept.value=p.dept; pfEmp.value=p.empId; pfStart.value=p.startDate;
+  const p = db.work.profile || {};
+  PF.forEach(k=>{ const el = document.getElementById('pf_'+k); if(el) el.value = p[k] || ''; });
 }
 function saveProfile(){
-  db.work.profile = {
-    name:pfName.value.trim(), title:pfTitle.value.trim(), company:pfCompany.value.trim(),
-    dept:pfDept.value.trim(), empId:pfEmp.value.trim(), startDate:pfStart.value
-  };
+  const p = {};
+  PF.forEach(k=>{ const el = document.getElementById('pf_'+k); if(el) p[k] = (el.value||'').trim(); });
+  db.work.profile = p;
   saveDB(db); toast('Đã lưu thông tin 💾');
 }
 
@@ -252,7 +307,10 @@ fillProfile();
 renderLeave();
 renderSalary();
 enhanceDate(document.getElementById('lvDate'));
-enhanceDate(document.getElementById('pfStart'));
+enhanceDate(document.getElementById('pf_dob'));
+enhanceDate(document.getElementById('pf_idDate'));
+enhanceDate(document.getElementById('pf_taxDate'));
+enhanceSelect(document.getElementById('pf_gender'));
 enhanceSelect(document.getElementById('salMon'));
 enhanceSelect(document.getElementById('salYear'));
 </script>

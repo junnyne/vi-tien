@@ -1,4 +1,4 @@
-const CACHE_NAME = "viTet-v67";
+const CACHE_NAME = "viTet-v68";
 const ASSETS = [
   "./",
   "./index.html",

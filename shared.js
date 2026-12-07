@@ -35,10 +35,7 @@ function load(){
       ? { deposits: d.savings.deposits }
       : { deposits: [] },
     work: {
-      profile: {
-        name: wp.name || '', title: wp.title || '', company: wp.company || '',
-        dept: wp.dept || '', empId: wp.empId || '', startDate: wp.startDate || ''
-      },
+      profile: wp,
       leave:  { annual: wl.annual || 12, items: Array.isArray(wl.items) ? wl.items : [] },
       salary: { items: Array.isArray(ws.items) ? ws.items : [] }
     },
