@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>Tiền nhà — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<style>
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .netbox{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:16px;}
+  .netbox b{font-family:'Fredoka',sans-serif;font-size:20px;color:var(--primary-d);}
+  .sub-h{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:var(--ink);margin:16px 0 8px;display:flex;align-items:center;gap:6px;}
+  .calc{background:var(--soft);border-radius:12px;padding:9px 14px;margin-top:8px;font-size:13px;color:var(--muted);}
+  .calc b{color:var(--ink);}
+  .paytag{border:none;border-radius:20px;padding:5px 12px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;}
+  .paytag.ok{background:#1C8C5A22;color:#0E9F63;}
+  .paytag.no{background:#FF2D5522;color:#E11D48;}
+  .hrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>🏠 Tiền nhà</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="duo">
+    <div class="stat red"><div class="k">⏳ Chưa đóng</div><div class="v out" id="hUnpaid">0 ₫</div></div>
+    <div class="stat grn"><div class="k">✅ Đã đóng</div><div class="v in" id="hPaid">0 ₫</div></div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Ghi kỳ tiền nhà</h3>
+    <label class="f">Kỳ (tháng)</label>
+    <div class="row2">
+      <select id="hMon"></select>
+      <select id="hYear"></select>
+    </div>
+    <label class="f">Tiền thuê (₫)</label>
+    <input id="hRent" inputmode="numeric" placeholder="VD: 4.000.000">
+
+    <div class="sub-h">⚡ Điện</div>
+    <div class="row2">
+      <div><label class="f">Chỉ số đầu</label><input id="hElecPrev" inputmode="numeric" placeholder="VD: 10417"></div>
+      <div><label class="f">Chỉ số cuối</label><input id="hElecCur" inputmode="numeric" placeholder="VD: 10471"></div>
+    </div>
+    <label class="f">Đơn giá điện (₫/kWh)</label>
+    <input id="hElecRate" inputmode="numeric" placeholder="VD: 3.500">
+    <div class="calc" id="hElecCalc">⚡ 0 kWh × 0 ₫ = <b>0 ₫</b></div>
+
+    <div class="sub-h">💧 Nước</div>
+    <div class="row2">
+      <div><label class="f">Chỉ số đầu</label><input id="hWaterPrev" inputmode="numeric" placeholder="VD: 566"></div>
+      <div><label class="f">Chỉ số cuối</label><input id="hWaterCur" inputmode="numeric" placeholder="VD: 569"></div>
+    </div>
+    <label class="f">Đơn giá nước (₫/m³)</label>
+    <input id="hWaterRate" inputmode="numeric" placeholder="VD: 15.000">
+    <div class="calc" id="hWaterCalc">💧 0 m³ × 0 ₫ = <b>0 ₫</b></div>
+
+    <label class="f" style="margin-top:16px">Phí khác (₫)</label>
+    <input id="hOther" inputmode="numeric" placeholder="VD: internet, rác…">
+
+    <div class="netbox"><span>Tổng kỳ này</span><b id="hTotal">0 ₫</b></div>
+    <div style="height:14px"></div>
+    <button class="btn" onclick="addHouse()">Lưu kỳ tiền nhà 🏠</button>
+  </div>
+
+  <div class="card">
+    <h3>🕒 Các kỳ đã ghi</h3>
+    <div id="hList" class="scrolly" style="max-height:400px"></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a href="work.html"><span class="ti">💼</span>Đi làm</a>
+  <a href="house.html" class="on"><span class="ti">🏠</span>Tiền nhà</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+let db = load();
+const pad2 = n => ('0'+n).slice(-2);
+const g = id => document.getElementById(id);
+function numOf(id){ return +g(id).value.replace(/\D/g,'') || 0; }
+const elecUse  = it => Math.max(0,(+it.elecCur||0)-(+it.elecPrev||0));
+const waterUse = it => Math.max(0,(+it.waterCur||0)-(+it.waterPrev||0));
+const elecAmt  = it => elecUse(it)*(+it.elecRate||0);
+const waterAmt = it => waterUse(it)*(+it.waterRate||0);
+const total    = it => (+it.rent||0)+elecAmt(it)+waterAmt(it)+(+it.other||0);
+
+function calc(){
+  const eu = Math.max(0, numOf('hElecCur')-numOf('hElecPrev')), er = numOf('hElecRate'), ea = eu*er;
+  const wu = Math.max(0, numOf('hWaterCur')-numOf('hWaterPrev')), wr = numOf('hWaterRate'), wa = wu*wr;
+  g('hElecCalc').innerHTML  = `⚡ ${eu} kWh × ${fmt(er)} = <b>${fmt(ea)}</b>`;
+  g('hWaterCalc').innerHTML = `💧 ${wu} m³ × ${fmt(wr)} = <b>${fmt(wa)}</b>`;
+  g('hTotal').textContent = fmt(numOf('hRent')+ea+wa+numOf('hOther'));
+}
+
+function render(){
+  const items = [...db.house.items].sort((a,b)=>(b.ym||'').localeCompare(a.ym||''));
+  const unpaid = items.filter(i=>!i.paid).reduce((s,i)=>s+total(i),0);
+  const paid   = items.filter(i=>i.paid).reduce((s,i)=>s+total(i),0);
+  g('hUnpaid').textContent = fmt(unpaid);
+  g('hPaid').textContent   = fmt(paid);
+  const box = g('hList');
+  if(!items.length){ box.innerHTML = `<div class="empty"><span class="em">🏠</span>Chưa ghi kỳ tiền nhà nào.</div>`; return; }
+  box.innerHTML = items.map(it=>{
+    const [y,m] = (it.ym||'').split('-');
+    const parts = [];
+    if(it.rent)   parts.push('Thuê '+fmt(it.rent));
+    if(elecAmt(it))  parts.push('Điện '+elecUse(it)+'kWh='+fmt(elecAmt(it)));
+    if(waterAmt(it)) parts.push('Nước '+waterUse(it)+'m³='+fmt(waterAmt(it)));
+    if(it.other)  parts.push('Khác '+fmt(it.other));
+    return `<div class="tx" style="align-items:flex-start">
+      <div class="ico" style="background:#7A5AF822;color:#6A3AF0">🏠</div>
+      <div class="mid">
+        <div class="t1">Tháng ${+m}/${y} · <b style="color:var(--primary-d)">${fmt(total(it))}</b></div>
+        <div class="t2">${esc(parts.join(' · ')||'—')}</div>
+        <div class="hrow">
+          <button class="paytag ${it.paid?'ok':'no'}" onclick="togglePaid('${it.id}')">${it.paid?'✅ Đã đóng':'⏳ Chưa đóng — bấm để đánh dấu'}</button>
+        </div>
+      </div>
+      <button class="del" onclick="delHouse('${it.id}')" title="Xoá">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addHouse(){
+  const ym = g('hYear').value + '-' + pad2(g('hMon').value);
+  const rec = {
+    rent:numOf('hRent'),
+    elecPrev:numOf('hElecPrev'), elecCur:numOf('hElecCur'), elecRate:numOf('hElecRate'),
+    waterPrev:numOf('hWaterPrev'), waterCur:numOf('hWaterCur'), waterRate:numOf('hWaterRate'),
+    other:numOf('hOther')
+  };
+  if(!total(rec)){ toast('Nhập ít nhất một khoản nhé!'); return; }
+  const ex = db.house.items.findIndex(i=>i.ym===ym);
+  if(ex>=0) db.house.items[ex] = {...db.house.items[ex], ...rec};
+  else db.house.items.push({ id:'hs'+Date.now(), ym, paid:false, ...rec });
+  saveDB(db);
+  toast('Đã lưu kỳ tiền nhà 🏠');
+  render(); prefillCarry();
+}
+function togglePaid(id){
+  const it = db.house.items.find(i=>i.id===id); if(!it) return;
+  it.paid = !it.paid; saveDB(db); render();
+  toast(it.paid?'Đã đánh dấu đã đóng ✅':'Đã chuyển về chưa đóng');
+}
+function delHouse(id){ confirmBox('Xoá kỳ tiền nhà này?', function(){ db.house.items = db.house.items.filter(i=>i.id!==id); saveDB(db); render(); }, {emoji:'🗑️', title:'Xoá kỳ này?', ok:'Xoá', danger:true}); }
+
+/* Điền sẵn từ kỳ gần nhất: chỉ số cuối kỳ trước → chỉ số đầu kỳ này, giữ đơn giá & tiền thuê */
+function prefillCarry(){
+  const last = [...db.house.items].sort((a,b)=>(b.ym||'').localeCompare(a.ym||''))[0];
+  if(!last) return;
+  if(last.rent)      g('hRent').value = groupDigits(''+last.rent);
+  if(last.elecRate)  g('hElecRate').value = groupDigits(''+last.elecRate);
+  if(last.waterRate) g('hWaterRate').value = groupDigits(''+last.waterRate);
+  if(last.elecCur)   g('hElecPrev').value = last.elecCur;
+  if(last.waterCur)  g('hWaterPrev').value = last.waterCur;
+  calc();
+}
+
+['hRent','hElecRate','hWaterRate','hOther'].forEach(id=>{
+  g(id).addEventListener('input', e=>{ e.target.value = groupDigits(e.target.value); calc(); });
+});
+['hElecPrev','hElecCur','hWaterPrev','hWaterCur'].forEach(id=>{
+  g(id).addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,''); calc(); });
+});
+(function(){
+  const now = new Date(), cy = now.getFullYear();
+  g('hMon').innerHTML  = Array.from({length:12},(_,i)=>`<option value="${i+1}">Tháng ${i+1}</option>`).join('');
+  g('hYear').innerHTML = Array.from({length:5},(_,i)=>{ const y=cy-3+i; return `<option value="${y}">${y}</option>`; }).join('');
+  g('hMon').value = now.getMonth()+1; g('hYear').value = cy;
+})();
+render();
+prefillCarry();
+enhanceSelect(g('hMon'));
+enhanceSelect(g('hYear'));
+</script>
+</body>
+</html>

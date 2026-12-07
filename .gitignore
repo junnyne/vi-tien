@@ -1,0 +1,7 @@
+# Dữ liệu cá nhân — KHÔNG đẩy lên GitHub
+seed-luong.html
+*.local.*
+
+# Rác hệ thống
+.DS_Store
+Thumbs.db

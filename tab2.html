@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>Thu chi — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>💸 Thu chi</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="card hero">
+    <span class="mai">💰</span>
+    <div class="lbl">Tổng chi tiêu Tết</div>
+    <div class="big" id="heroOut">0 ₫</div>
+    <div class="sub" id="heroSub">Chưa có giao dịch nào</div>
+  </div>
+
+  <div class="duo">
+    <div class="stat red"><div class="k">💸 Đã chi</div><div class="v out" id="sOut">0 ₫</div></div>
+    <div class="stat grn"><div class="k">🧧 Đã thu</div><div class="v in" id="sIn">0 ₫</div></div>
+  </div>
+
+  <div class="card">
+    <h3>📊 Chi theo nhóm</h3>
+    <div id="catBreak"></div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Thêm khoản mới</h3>
+    <div class="typeseg">
+      <button id="tb-out" class="out-on" onclick="setType('expense')">💸 Khoản chi</button>
+      <button id="tb-in" onclick="setType('income')">🧧 Khoản thu</button>
+    </div>
+    <label class="f">Nhóm</label>
+    <div class="cats" id="catPick"></div>
+    <div id="personWrap">
+      <label class="f">Tên người (lì xì / biếu quà)</label>
+      <input id="person" placeholder="VD: Bà ngoại, Bé Na…" autocomplete="off">
+    </div>
+    <label class="f">Số tiền (₫)</label>
+    <input id="amt" inputmode="numeric" placeholder="VD: 500.000" autocomplete="off">
+    <label class="f">Ghi chú</label>
+    <input id="note" placeholder="VD: Mua bánh chưng, hoa đào…" autocomplete="off">
+    <label class="f">Ngày</label>
+    <input id="date" type="date">
+    <div style="height:16px"></div>
+    <button class="btn" id="saveBtn" onclick="saveTx()">Lưu khoản này 🎊</button>
+  </div>
+
+  <div class="seg" id="filter">
+    <button data-f="all" class="on">Tất cả</button>
+    <button data-f="expense">Chi</button>
+    <button data-f="income">Thu</button>
+  </div>
+  <div class="card"><div id="list" class="scrolly" style="max-height:360px"></div></div>
+</div>
+
+<nav class="tabbar">
+  <a href="tab1.html"><span class="ti">🏮</span>Tổng quan</a>
+  <a href="tab2.html" class="on"><span class="ti">💸</span>Thu chi</a>
+  <a href="tab3.html"><span class="ti">🧧</span>Lì xì</a>
+  <a href="tab5.html"><span class="ti">🐷</span>Tiết kiệm</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+let db = load();
+let curType = 'expense', curCat = 'sam-tet', filterF = 'all';
+
+function setType(t){
+  curType = t;
+  document.getElementById('tb-out').className = t==='expense'?'out-on':'';
+  document.getElementById('tb-in').className  = t==='income'?'in-on':'';
+  document.getElementById('saveBtn').style.background = t==='income'
+    ? 'linear-gradient(135deg,#12B76A,#3ED897)' : 'linear-gradient(135deg,#FF2D55,#FF6B6B)';
+  curCat = CATS[t][0].id;
+  renderCatPick(); togglePerson();
+}
+function renderCatPick(){
+  document.getElementById('catPick').innerHTML = CATS[curType].map(c =>
+    `<button class="catpick ${c.id===curCat?'on':''}" onclick="pickCat('${c.id}')"><span class="ce">${c.em}</span>${c.name}</button>`
+  ).join('');
+}
+function pickCat(id){ curCat = id; renderCatPick(); togglePerson(); }
+function togglePerson(){
+  document.getElementById('personWrap').style.display =
+    ['li-xi','bieu-qua','li-xi-nhan'].includes(curCat) ? 'block' : 'none';
+}
+document.getElementById('amt').addEventListener('input', e=>{ e.target.value = groupDigits(e.target.value); });
+
+function saveTx(){
+  const amt = +document.getElementById('amt').value.replace(/\D/g,'');
+  if(!amt){ toast('Nhập số tiền nhé!'); return; }
+  db.tx.unshift({
+    id:'t'+Date.now(), type:curType, category:curCat, amount:amt,
+    person:document.getElementById('person').value.trim(),
+    note:document.getElementById('note').value.trim(),
+    date:document.getElementById('date').value || new Date().toISOString().slice(0,10)
+  });
+  saveDB(db);
+  document.getElementById('amt').value=''; document.getElementById('person').value=''; document.getElementById('note').value='';
+  renderList();
+  toast(curType==='income'?'Đã thêm khoản thu 🧧':'Đã thêm khoản chi 💸');
+}
+function delTx(id){ confirmBox('Xoá giao dịch này? Không thể hoàn tác.', function(){ db.tx = db.tx.filter(t=>t.id!==id); saveDB(db); renderList(); toast('Đã xoá'); }, {emoji:'🗑️', title:'Xoá giao dịch?', ok:'Xoá', danger:true}); }
+
+function renderTop(){
+  const totalOut = sum(db.tx.filter(t=>t.type==='expense'));
+  const totalIn  = sum(db.tx.filter(t=>t.type==='income'));
+  document.getElementById('heroOut').textContent = fmt(totalOut);
+  document.getElementById('sOut').textContent = fmt(totalOut);
+  document.getElementById('sIn').textContent = fmt(totalIn);
+  document.getElementById('heroSub').textContent = db.tx.length
+    ? `${db.tx.length} giao dịch Tết này 🎊` : 'Chưa có giao dịch nào';
+
+  const byCat = {};
+  db.tx.filter(t=>t.type==='expense').forEach(t=>byCat[t.category]=(byCat[t.category]||0)+t.amount);
+  const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const cb = document.getElementById('catBreak');
+  if(!entries.length){ cb.innerHTML = `<div class="empty"><span class="em">🪷</span>Chưa có khoản chi nào.</div>`; }
+  else { cb.innerHTML = entries.map(([cid,v])=>{
+    const c = ALLCAT[cid]||{name:cid,em:'✨',color:'#999'}, p = totalOut?Math.round(v/totalOut*100):0;
+    return `<div class="cat"><div class="cline"><span>${c.em} ${esc(c.name)}</span><b>${fmt(v)} · ${p}%</b></div>
+      <div class="mini"><i style="width:${p}%;background:${c.color}"></i></div></div>`;
+  }).join(''); }
+}
+
+function renderList(){
+  renderTop();
+  const rows = db.tx.filter(t=>filterF==='all'||t.type===filterF);
+  const box = document.getElementById('list');
+  if(!rows.length){ box.innerHTML = `<div class="empty"><span class="em">📋</span>Chưa có giao dịch nào.</div>`; return; }
+  box.innerHTML = rows.map(t=>{
+    const c = ALLCAT[t.category]||{name:t.category,em:'✨',color:'#999'};
+    const title = t.note || (c.name + (t.person?` · ${t.person}`:''));
+    const d = new Date(t.date), ds = `${d.getDate()}/${d.getMonth()+1}`;
+    const sign = t.type==='income'?'+':'−';
+    return `<div class="tx">
+      <div class="ico" style="background:${c.color}22;color:${c.color}">${c.em}</div>
+      <div class="mid"><div class="t1">${esc(title)}</div><div class="t2">${esc(c.name)} · ${ds}</div></div>
+      <div class="amt ${t.type==='income'?'in':'out'}">${sign}${fmt(t.amount)}</div>
+      <button class="del" onclick="delTx('${t.id}')" title="Xoá">✕</button>
+    </div>`;
+  }).join('');
+}
+
+document.querySelectorAll('#filter button').forEach(b=>b.onclick=()=>{
+  filterF = b.dataset.f;
+  document.querySelectorAll('#filter button').forEach(x=>x.classList.toggle('on', x===b));
+  renderList();
+});
+
+document.getElementById('date').value = new Date().toISOString().slice(0,10);
+setType('expense');
+renderList();
+enhanceDate(document.getElementById('date'));
+</script>
+</body>
+</html>

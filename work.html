@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>Đi làm — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<style>
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .netbox{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:16px;}
+  .netbox b{font-family:'Fredoka',sans-serif;font-size:20px;color:var(--primary-d);}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>💼 Đi làm</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="seg" id="workSeg">
+    <button data-v="leave" class="on">🏖️ Phép</button>
+    <button data-v="profile">👤 Cá nhân</button>
+    <button data-v="salary">💵 Lương</button>
+  </div>
+
+  <!-- ===== PHÉP ===== -->
+  <div id="sec-leave">
+    <div class="card">
+      <h3>🏖️ Quỹ phép năm</h3>
+      <div id="leaveStat"></div>
+      <div style="height:14px"></div>
+      <label class="f">Tổng ngày phép / năm</label>
+      <input id="leaveAnnual" inputmode="numeric" placeholder="VD: 12">
+      <div style="height:10px"></div>
+      <button class="btn ghost" onclick="saveAnnual()">Lưu quỹ phép</button>
+    </div>
+    <div class="card">
+      <h3>➕ Ghi ngày nghỉ</h3>
+      <label class="f">Ngày nghỉ</label>
+      <input id="lvDate" type="date">
+      <label class="f">Số ngày</label>
+      <input id="lvDays" inputmode="decimal" placeholder="VD: 1 (hoặc 0.5)">
+      <label class="f">Lý do</label>
+      <input id="lvReason" placeholder="VD: Về quê, việc gia đình…" autocomplete="off">
+      <div style="height:14px"></div>
+      <button class="btn" onclick="addLeave()">Lưu ngày nghỉ 🏖️</button>
+    </div>
+    <div class="card">
+      <h3>🕒 Lịch sử nghỉ phép</h3>
+      <div id="leaveList" class="scrolly" style="max-height:320px"></div>
+    </div>
+  </div>
+
+  <!-- ===== CÁ NHÂN ===== -->
+  <div id="sec-profile" style="display:none">
+    <div class="card">
+      <h3>👤 Thông tin cá nhân</h3>
+      <label class="f">Họ và tên</label><input id="pfName" placeholder="VD: Nguyễn Văn A" autocomplete="off">
+      <label class="f">Chức vụ</label><input id="pfTitle" placeholder="VD: Nhân viên kinh doanh" autocomplete="off">
+      <label class="f">Công ty</label><input id="pfCompany" placeholder="VD: Công ty ABC" autocomplete="off">
+      <label class="f">Phòng ban</label><input id="pfDept" placeholder="VD: Kinh doanh" autocomplete="off">
+      <label class="f">Mã nhân viên</label><input id="pfEmp" placeholder="VD: NV001" autocomplete="off">
+      <label class="f">Ngày vào làm</label><input id="pfStart" type="date">
+      <div style="height:14px"></div>
+      <button class="btn" onclick="saveProfile()">Lưu thông tin 💾</button>
+    </div>
+  </div>
+
+  <!-- ===== LƯƠNG (Gross → Net) ===== -->
+  <div id="sec-salary" style="display:none">
+    <div class="duo">
+      <div class="stat grn"><div class="k">💵 Net gần nhất</div><div class="v in" id="salLast">0 ₫</div></div>
+      <div class="stat"><div class="k">📊 Net trung bình</div><div class="v" id="salAvg" style="color:var(--ink)">0 ₫</div></div>
+    </div>
+    <div class="card">
+      <h3>➕ Ghi lương (Gross → Net)</h3>
+      <label class="f">Kỳ lương</label>
+      <div class="row2">
+        <select id="salMon"></select>
+        <select id="salYear"></select>
+      </div>
+      <label class="f">Lương Gross (₫)</label>
+      <input id="salGross" inputmode="numeric" placeholder="VD: 16.180.000">
+      <label class="f">Lương tính BHXH (₫)</label>
+      <input id="salBhxhBase" inputmode="numeric" placeholder="VD: 14.180.000">
+      <label class="f">Thuế TNCN (₫)</label>
+      <input id="salTax" inputmode="numeric" placeholder="0 nếu chưa tới ngưỡng">
+      <div id="salBreak" style="margin-top:12px"></div>
+      <div class="netbox"><span>Thực nhận (net)</span><b id="salNet">0 ₫</b></div>
+      <div style="height:14px"></div>
+      <button class="btn green" onclick="addSalary()">Lưu lương 💵</button>
+    </div>
+    <div class="card">
+      <h3>🕒 Lịch sử lương</h3>
+      <div id="salList" class="scrolly" style="max-height:340px"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a href="work.html" class="on"><span class="ti">💼</span>Đi làm</a>
+  <a href="house.html"><span class="ti">🏠</span>Tiền nhà</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+let db = load();
+const pad2 = n => ('0'+n).slice(-2);
+
+/* ---- chuyển tab nhỏ ---- */
+document.querySelectorAll('#workSeg button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('#workSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    ['leave','profile','salary'].forEach(v=>{
+      document.getElementById('sec-'+v).style.display = (v===b.dataset.v) ? '' : 'none';
+    });
+  };
+});
+
+/* ========== PHÉP ========== */
+function renderLeave(){
+  const L = db.work.leave;
+  const used = L.items.reduce((s,i)=>s+(+i.days||0),0);
+  const annual = +L.annual || 0;
+  const left = annual - used;
+  const pct = annual>0 ? Math.min(100, used/annual*100) : 0;
+  const over = used>annual;
+  document.getElementById('leaveStat').innerHTML = `
+    <div class="bar ${over?'over':''}"><i style="width:${pct}%"></i></div>
+    <div class="brow"><span>Đã nghỉ ${used} ngày</span><span>${Math.round(pct)}%</span></div>
+    <div class="brow"><span>Tổng phép năm</span><b style="color:var(--ink)">${annual} ngày</b></div>
+    ${ over ? `<div class="alert">🚨 Đã nghỉ vượt ${used-annual} ngày phép!</div>`
+       : `<div class="alert ok">✅ Còn lại ${left} ngày phép</div>` }`;
+
+  const box = document.getElementById('leaveList');
+  const rows = [...L.items].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!rows.length){ box.innerHTML = `<div class="empty"><span class="em">🏖️</span>Chưa ghi ngày nghỉ nào.</div>`; return; }
+  box.innerHTML = rows.map(it=>{
+    const d = it.date ? new Date(it.date) : null;
+    const ds = d ? `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}` : '—';
+    return `<div class="tx">
+      <div class="ico" style="background:#3B6FE022;color:#2B5FD0">🏖️</div>
+      <div class="mid"><div class="t1">${esc(it.reason||'Nghỉ phép')}</div><div class="t2">${ds}</div></div>
+      <div class="amt" style="color:var(--ink)">${(+it.days||0)} ngày</div>
+      <button class="del" onclick="delLeave('${it.id}')" title="Xoá">✕</button>
+    </div>`;
+  }).join('');
+}
+function saveAnnual(){
+  db.work.leave.annual = +document.getElementById('leaveAnnual').value.replace(/\D/g,'') || 0;
+  saveDB(db); renderLeave(); toast('Đã lưu quỹ phép');
+}
+function addLeave(){
+  const date = document.getElementById('lvDate').value;
+  const days = parseFloat(document.getElementById('lvDays').value.replace(',','.')) || 0;
+  if(!date){ toast('Chọn ngày nghỉ nhé!'); return; }
+  if(!days){ toast('Nhập số ngày nhé!'); return; }
+  db.work.leave.items.push({ id:'lv'+Date.now(), date, days, reason:document.getElementById('lvReason').value.trim() });
+  saveDB(db);
+  document.getElementById('lvDays').value=''; document.getElementById('lvReason').value='';
+  renderLeave(); toast('Đã ghi ngày nghỉ 🏖️');
+}
+function delLeave(id){ confirmBox('Xoá ngày nghỉ này?', function(){ db.work.leave.items = db.work.leave.items.filter(i=>i.id!==id); saveDB(db); renderLeave(); toast('Đã xoá'); }, {emoji:'🗑️', title:'Xoá ngày nghỉ?', ok:'Xoá', danger:true}); }
+
+/* ========== CÁ NHÂN ========== */
+function fillProfile(){
+  const p = db.work.profile;
+  pfName.value=p.name; pfTitle.value=p.title; pfCompany.value=p.company;
+  pfDept.value=p.dept; pfEmp.value=p.empId; pfStart.value=p.startDate;
+}
+function saveProfile(){
+  db.work.profile = {
+    name:pfName.value.trim(), title:pfTitle.value.trim(), company:pfCompany.value.trim(),
+    dept:pfDept.value.trim(), empId:pfEmp.value.trim(), startDate:pfStart.value
+  };
+  saveDB(db); toast('Đã lưu thông tin 💾');
+}
+
+/* ========== LƯƠNG (Gross → Net) ========== */
+const RATE = { bhxh:0.08, bhyt:0.015, bhtn:0.01, union:0.005 };
+function numOf(id){ return +document.getElementById(id).value.replace(/\D/g,'') || 0; }
+function calcSal(gross, base, tax){
+  const bhxh=base*RATE.bhxh, bhyt=base*RATE.bhyt, bhtn=base*RATE.bhtn;
+  const ins=bhxh+bhyt+bhtn, union=base*RATE.union;
+  return { bhxh, bhyt, bhtn, ins, union, net: gross - ins - union - tax };
+}
+function updateSalNet(){
+  const c = calcSal(numOf('salGross'), numOf('salBhxhBase'), numOf('salTax'));
+  document.getElementById('salBreak').innerHTML =
+    `<div class="brow"><span>BHXH (8%)</span><span>−${fmt(c.bhxh)}</span></div>`+
+    `<div class="brow"><span>BHYT (1.5%)</span><span>−${fmt(c.bhyt)}</span></div>`+
+    `<div class="brow"><span>BHTN (1%)</span><span>−${fmt(c.bhtn)}</span></div>`+
+    `<div class="brow"><span>Tổng bảo hiểm</span><b style="color:var(--ink)">−${fmt(c.ins)}</b></div>`+
+    `<div class="brow"><span>Công đoàn (0.5%)</span><span>−${fmt(c.union)}</span></div>`;
+  document.getElementById('salNet').textContent = fmt(c.net);
+}
+function renderSalary(){
+  const items = [...db.work.salary.items].sort((a,b)=>(b.ym||'').localeCompare(a.ym||''));
+  const nets = items.map(s=>calcSal(+s.gross||0, +s.bhxhBase||0, +s.tax||0).net);
+  document.getElementById('salLast').textContent = fmt(nets[0]||0);
+  document.getElementById('salAvg').textContent  = fmt(nets.length ? nets.reduce((a,b)=>a+b,0)/nets.length : 0);
+  const box = document.getElementById('salList');
+  if(!items.length){ box.innerHTML = `<div class="empty"><span class="em">💵</span>Chưa ghi tháng lương nào.</div>`; return; }
+  box.innerHTML = items.map((s,i)=>{
+    const [y,m] = (s.ym||'').split('-');
+    return `<div class="tx">
+      <div class="ico" style="background:#1C8C5A22;color:#0E9F63">💵</div>
+      <div class="mid"><div class="t1">Tháng ${+m}/${y}</div><div class="t2">Gross ${fmt(s.gross)}${(+s.tax)?' · thuế '+fmt(s.tax):''}</div></div>
+      <div class="amt in">${fmt(nets[i])}</div>
+      <button class="del" onclick="delSalary('${s.id}')" title="Xoá">✕</button>
+    </div>`;
+  }).join('');
+}
+function addSalary(){
+  const ym = document.getElementById('salYear').value + '-' + pad2(document.getElementById('salMon').value);
+  const gross = numOf('salGross');
+  if(!gross){ toast('Nhập lương gross nhé!'); return; }
+  const rec = { id:'sl'+Date.now(), ym, gross, bhxhBase:numOf('salBhxhBase'), tax:numOf('salTax') };
+  const ex = db.work.salary.items.findIndex(s=>s.ym===ym);
+  if(ex>=0){ rec.id = db.work.salary.items[ex].id; db.work.salary.items[ex] = rec; }
+  else db.work.salary.items.push(rec);
+  saveDB(db);
+  salGross.value=''; salBhxhBase.value=''; salTax.value=''; updateSalNet();
+  renderSalary(); toast('Đã lưu lương 💵');
+}
+function delSalary(id){ confirmBox('Xoá tháng lương này?', function(){ db.work.salary.items = db.work.salary.items.filter(s=>s.id!==id); saveDB(db); renderSalary(); toast('Đã xoá'); }, {emoji:'🗑️', title:'Xoá tháng lương?', ok:'Xoá', danger:true}); }
+
+/* ---- khởi tạo ---- */
+document.getElementById('leaveAnnual').value = db.work.leave.annual;
+document.getElementById('lvDate').value = new Date().toISOString().slice(0,10);
+['salGross','salBhxhBase','salTax'].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener('input', e=>{ e.target.value = groupDigits(e.target.value); updateSalNet(); });
+});
+updateSalNet();
+(function(){
+  const now = new Date(), cy = now.getFullYear();
+  const mo = document.getElementById('salMon'), yr = document.getElementById('salYear');
+  mo.innerHTML = Array.from({length:12},(_,i)=>`<option value="${i+1}">Tháng ${i+1}</option>`).join('');
+  yr.innerHTML = Array.from({length:5},(_,i)=>{ const y=cy-3+i; return `<option value="${y}">${y}</option>`; }).join('');
+  mo.value = now.getMonth()+1; yr.value = cy;
+})();
+
+fillProfile();
+renderLeave();
+renderSalary();
+enhanceDate(document.getElementById('lvDate'));
+enhanceDate(document.getElementById('pfStart'));
+enhanceSelect(document.getElementById('salMon'));
+enhanceSelect(document.getElementById('salYear'));
+</script>
+</body>
+</html>

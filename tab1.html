@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>Tổng quan — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>🏮 Tổng quan</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="card hero">
+    <span class="mai">🌼</span>
+    <div class="lbl">Số dư Tết (Lì xì nhận − Chi tiêu)</div>
+    <div class="big" id="net">0 ₫</div>
+    <div class="sub" id="netsub">Chúc mừng năm mới! 🎊</div>
+  </div>
+
+  <div class="duo">
+    <div class="stat red"><div class="k">💸 Tổng chi tiêu</div><div class="v out" id="out">0 ₫</div></div>
+    <div class="stat grn"><div class="k">🧧 Lì xì nhận</div><div class="v in" id="in">0 ₫</div></div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Ngân sách Tết</h3>
+    <div id="budget"></div>
+    <div style="height:14px"></div>
+    <label class="f">Hạn mức chi tiêu (₫)</label>
+    <input id="setBudget" inputmode="numeric" placeholder="VD: 15.000.000">
+    <label class="f">Cảnh báo khi dùng tới (%)</label>
+    <select id="setThreshold">
+      <option value="70">70%</option>
+      <option value="80" selected>80%</option>
+      <option value="90">90%</option>
+    </select>
+    <div style="height:12px"></div>
+    <button class="btn" onclick="saveBudget()">Lưu ngân sách 🎯</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 Chi theo nhóm</h3>
+    <div id="cats"></div>
+  </div>
+
+  <div class="card">
+    <h3>🕒 Giao dịch gần đây</h3>
+    <div id="recent" class="scrolly" style="max-height:320px"></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a href="tab1.html" class="on"><span class="ti">🏮</span>Tổng quan</a>
+  <a href="tab2.html"><span class="ti">💸</span>Thu chi</a>
+  <a href="tab3.html"><span class="ti">🧧</span>Lì xì</a>
+  <a href="tab5.html"><span class="ti">🐷</span>Tiết kiệm</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+const db = load();
+const exp = db.tx.filter(t=>t.type==='expense');
+const inc = db.tx.filter(t=>t.type==='income');
+const totalOut = sum(exp), totalIn = sum(inc), net = totalIn - totalOut;
+
+out.textContent = fmt(totalOut);
+document.getElementById('in').textContent = fmt(totalIn);
+netEl();
+function netEl(){
+  const e = document.getElementById('net');
+  e.textContent = (net<0?'−':'') + fmt(Math.abs(net));
+  netsub.textContent = net>=0 ? 'Dư dả phết, chúc mừng nha! 🎉✨' : 'Ví hơi gầy rồi đó 🥲💸';
+}
+
+/* budget */
+function renderBudget(){
+  const b = document.getElementById('budget');
+  if(!db.budget){ b.innerHTML = `<div class="empty" style="padding:12px 0">Chưa đặt ngân sách — nhập bên dưới để bắt đầu 🎯</div>`; return; }
+  const pct = Math.min(100, totalOut/db.budget*100);
+  const over = totalOut>db.budget, warn = pct>=db.threshold;
+  const cls = over?'over':(warn?'warn':''), left = db.budget-totalOut;
+  b.innerHTML = `
+    <div class="bar ${cls}"><i style="width:${pct}%"></i></div>
+    <div class="brow"><span>Đã chi ${fmt(totalOut)}</span><span>${Math.round(pct)}%</span></div>
+    <div class="brow"><span>Ngân sách</span><b style="color:var(--ink)">${fmt(db.budget)}</b></div>
+    ${ over ? `<div class="alert">🚨 Vượt ngân sách ${fmt(totalOut-db.budget)}!</div>`
+       : warn ? `<div class="alert">⚠️ Đã dùng ${Math.round(pct)}% — còn lại ${fmt(left)}</div>`
+       : `<div class="alert ok">✅ Còn lại ${fmt(left)} trong ngân sách</div>` }`;
+}
+renderBudget();
+
+if(db.budget) document.getElementById('setBudget').value = groupDigits(''+db.budget);
+document.getElementById('setThreshold').value = db.threshold || 80;
+document.getElementById('setBudget').addEventListener('input', e=>{ e.target.value = groupDigits(e.target.value); });
+function saveBudget(){
+  db.budget = +document.getElementById('setBudget').value.replace(/\D/g,'');
+  db.threshold = +document.getElementById('setThreshold').value;
+  saveDB(db); renderBudget(); toast('Đã lưu ngân sách 🎯');
+}
+enhanceSelect(document.getElementById('setThreshold'));
+
+/* category breakdown */
+(function(){
+  const box = document.getElementById('cats'), byCat = {};
+  exp.forEach(t=>byCat[t.category]=(byCat[t.category]||0)+t.amount);
+  const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){ box.innerHTML = `<div class="empty">Chưa có khoản chi nào 🪷</div>`; return; }
+  box.innerHTML = entries.map(([cid,v])=>{
+    const c = ALLCAT[cid]||{name:cid,em:'✨',color:'#999'}, p = Math.round(v/totalOut*100);
+    return `<div class="cat"><div class="cline"><span>${c.em} ${esc(c.name)}</span><b>${fmt(v)} · ${p}%</b></div>
+      <div class="mini"><i style="width:${p}%;background:${c.color}"></i></div></div>`;
+  }).join('');
+})();
+
+/* recent */
+(function(){
+  const box = document.getElementById('recent'), recent = db.tx.slice(0,30);
+  if(!recent.length){ box.innerHTML = `<div class="empty"><span class="em">🌸</span>Chưa có giao dịch.<br>Vào <b>Thu chi</b> để bắt đầu!</div>`; return; }
+  box.innerHTML = recent.map(t=>{
+    const c = ALLCAT[t.category]||{name:t.category,em:'✨',color:'#999'};
+    const title = t.note || (c.name + (t.person?` · ${t.person}`:''));
+    const d = new Date(t.date), ds = `${d.getDate()}/${d.getMonth()+1}`;
+    const sign = t.type==='income'?'+':'−';
+    return `<div class="tx">
+      <div class="ico" style="background:${c.color}22;color:${c.color}">${c.em}</div>
+      <div class="mid"><div class="t1">${esc(title)}</div><div class="t2">${esc(c.name)} · ${ds}</div></div>
+      <div class="amt ${t.type==='income'?'in':'out'}">${sign}${fmt(t.amount)}</div>
+    </div>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

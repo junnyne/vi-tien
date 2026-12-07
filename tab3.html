@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>Lì xì — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>🧧 Lì xì</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="card hero">
+    <span class="mai">🧧</span>
+    <div class="lbl">Lì xì: Nhận − Cho</div>
+    <div class="big" id="net">0 ₫</div>
+    <div class="sub" id="netsub"></div>
+  </div>
+
+  <div class="duo">
+    <div class="stat grn"><div class="k">⬇️ Nhận được</div><div class="v in" id="in">0 ₫</div></div>
+    <div class="stat red"><div class="k">⬆️ Đã lì xì</div><div class="v out" id="out">0 ₫</div></div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Ghi nhanh lì xì</h3>
+    <div class="typeseg">
+      <button id="tb-in" class="in-on" onclick="setDir('nhan')">⬇️ Nhận</button>
+      <button id="tb-out" onclick="setDir('cho')">⬆️ Cho</button>
+    </div>
+    <label class="f">Tên người</label>
+    <input id="person" placeholder="VD: Bà ngoại, Bé Na…" autocomplete="off">
+    <label class="f">Số tiền (₫)</label>
+    <input id="amt" inputmode="numeric" placeholder="VD: 500.000" autocomplete="off">
+    <div style="height:14px"></div>
+    <button class="btn green" id="saveBtn" onclick="saveLx()">Lưu lì xì 🧧</button>
+  </div>
+
+  <div class="card">
+    <h3>🕒 Lịch sử lì xì</h3>
+    <div id="history" class="scrolly" style="max-height:360px"></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a href="tab1.html"><span class="ti">🏮</span>Tổng quan</a>
+  <a href="tab2.html"><span class="ti">💸</span>Thu chi</a>
+  <a href="tab3.html" class="on"><span class="ti">🧧</span>Lì xì</a>
+  <a href="tab5.html"><span class="ti">🐷</span>Tiết kiệm</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+let db = load();
+let dir = 'nhan';
+
+function setDir(d){
+  dir = d;
+  document.getElementById('tb-in').className  = d==='nhan'?'in-on':'';
+  document.getElementById('tb-out').className = d==='cho'?'out-on':'';
+  document.getElementById('saveBtn').style.background = d==='nhan'
+    ? 'linear-gradient(135deg,#12B76A,#3ED897)' : 'linear-gradient(135deg,#FF2D55,#FF6B6B)';
+}
+document.getElementById('amt').addEventListener('input', e=>{ e.target.value = groupDigits(e.target.value); });
+
+function saveLx(){
+  const amt = +document.getElementById('amt').value.replace(/\D/g,'');
+  if(!amt){ toast('Nhập số tiền nhé!'); return; }
+  const person = document.getElementById('person').value.trim();
+  db.tx.unshift({
+    id:'t'+Date.now(),
+    type: dir==='nhan' ? 'income' : 'expense',
+    category: dir==='nhan' ? 'li-xi-nhan' : 'li-xi',
+    amount: amt, person: person, note:'', date:new Date().toISOString().slice(0,10)
+  });
+  saveDB(db);
+  document.getElementById('amt').value=''; document.getElementById('person').value='';
+  render();
+  toast(dir==='nhan'?'Đã ghi lì xì nhận 🧧':'Đã ghi lì xì cho 🧧');
+}
+
+function render(){
+  const nhan = db.tx.filter(t=>t.category==='li-xi-nhan');
+  const cho  = db.tx.filter(t=>t.category==='li-xi');
+  const tIn = sum(nhan), tOut = sum(cho), net = tIn - tOut;
+  document.getElementById('in').textContent = fmt(tIn);
+  document.getElementById('out').textContent = fmt(tOut);
+  const ne = document.getElementById('net');
+  ne.textContent = (net<0?'−':'+') + fmt(Math.abs(net));
+  document.getElementById('netsub').textContent = net>=0 ? 'Lãi lì xì, đỉnh thật sự! 🤑🔥' : 'Cho nhiều hơn nhận, hào phóng ghê 🥰';
+
+  renderHistory();
+}
+
+function renderHistory(){
+  const rows = db.tx.filter(t=>t.category==='li-xi-nhan'||t.category==='li-xi');
+  const box = document.getElementById('history');
+  if(!rows.length){ box.innerHTML = `<div class="empty"><span class="em">🧧</span>Chưa có lì xì nào được ghi.</div>`; return; }
+  box.innerHTML = rows.map(t=>{
+    const isIn = t.category==='li-xi-nhan';
+    const d = new Date(t.date), ds = `${d.getDate()}/${d.getMonth()+1}`;
+    return `<div class="tx">
+      <div class="ico" style="background:${isIn?'#12B76A22':'#FF2D5522'};color:${isIn?'#0E9F63':'#E11D48'}">${isIn?'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13M6 12l6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg>'}</div>
+      <div class="mid"><div class="t1">${esc(t.person||'Không ghi tên')}</div><div class="t2">${isIn?'Nhận':'Cho'} · ${ds}</div></div>
+      <div class="amt ${isIn?'in':'out'}">${isIn?'+':'−'}${fmt(t.amount)}</div>
+      <button class="del" onclick="delLx('${t.id}')" title="Xoá">✕</button>
+    </div>`;
+  }).join('');
+}
+function delLx(id){ confirmBox('Xoá khoản lì xì này? Không thể hoàn tác.', function(){ db.tx = db.tx.filter(t=>t.id!==id); saveDB(db); render(); toast('Đã xoá'); }, {emoji:'🗑️', title:'Xoá lì xì?', ok:'Xoá', danger:true}); }
+
+setDir('nhan');
+render();
+</script>
+</body>
+</html>

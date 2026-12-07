@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ví Tiền</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FF2D55">
+  <link rel="icon" href="icon-513.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-513.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    body{
+      font-family:"Nunito",-apple-system,BlinkMacSystemFont,sans-serif;
+      margin:0;min-height:100vh;color:#2B1A22;font-weight:700;
+      background:#FFF2EC;position:relative;overflow-x:hidden;
+    }
+    .app{position:relative;z-index:1;max-width:380px;width:100%;margin:0 auto;min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;padding:46px 16px 28px;}
+    .bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;}
+    .bg i{position:absolute;display:block;border-radius:50%;filter:blur(65px);opacity:.55;}
+    .bg i:nth-child(1){width:320px;height:320px;top:-90px;right:-80px;background:radial-gradient(circle,#FF8A4D,transparent 70%);}
+    .bg i:nth-child(2){width:340px;height:340px;bottom:-110px;left:-90px;background:radial-gradient(circle,#FF6B9D,transparent 70%);}
+
+    .head{position:relative;z-index:1;text-align:center;margin-bottom:26px;max-width:360px;}
+    .logo{font-family:"Fredoka",sans-serif;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;}
+    .logo .g{background:linear-gradient(135deg,#FF2D55,#FF8A4D);-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .year{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;color:#fff;
+      background:linear-gradient(135deg,#FF2D55,#FF6B6B);padding:6px 16px;border-radius:30px;box-shadow:0 8px 18px rgba(255,45,85,.3);}
+    .hello{margin-top:14px;font-size:14px;color:#A48E96;font-weight:700;}
+
+    .tabs{display:grid;grid-template-columns:1fr;gap:16px;width:100%;position:relative;z-index:1;}
+    .tab{
+      border-radius:22px;padding:11px 20px 11px 84px;cursor:pointer;text-decoration:none;color:#fff;
+      position:relative;overflow:hidden;transition:transform .18s;min-height:58px;
+      display:flex;flex-direction:column;justify-content:center;
+    }
+    .tab:active{transform:scale(.95);}
+    .t1{background:linear-gradient(145deg,#FF2D55,#FF6B6B);box-shadow:0 14px 30px rgba(255,45,85,.32);}
+    .t2{background:linear-gradient(145deg,#FF8A4D,#FFC53D);box-shadow:0 14px 30px rgba(255,138,77,.32);}
+    .t3{background:linear-gradient(145deg,#12B76A,#3ED897);box-shadow:0 14px 30px rgba(18,183,106,.32);}
+    .t4{background:linear-gradient(145deg,#7A5AF8,#B692FF);box-shadow:0 14px 30px rgba(122,90,248,.32);}
+    .t5{background:linear-gradient(145deg,#0EA5E9,#2DD4BF);box-shadow:0 14px 30px rgba(14,165,233,.32);}
+    .t6{background:linear-gradient(145deg,#4F5BD5,#7C8CF5);box-shadow:0 14px 30px rgba(79,91,213,.32);}
+    .tab.wide{grid-column:1 / -1;}
+    .seclbl{position:relative;z-index:1;text-align:center;font-size:11px;font-weight:800;color:#B9A4AC;letter-spacing:.1em;text-transform:uppercase;margin:4px 0 -4px;display:flex;align-items:center;gap:10px;}
+    .seclbl::before,.seclbl::after{content:"";flex:1;height:1px;background:rgba(185,164,172,.4);}
+    html[data-theme="dark"] .seclbl{color:#8A7A74;}
+    .tab .ic{position:absolute;left:22px;top:50%;transform:translateY(-50%);font-size:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));}
+    .tab::after{content:"";position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16);}
+    .tab p{margin:0;font-family:"Fredoka",sans-serif;font-size:18px;font-weight:700;}
+    .tab small{display:block;opacity:.9;font-size:12px;margin-top:3px;font-weight:700;}
+
+    footer{margin-top:auto;padding-top:28px;font-size:12px;color:#B9A4AC;text-align:center;font-weight:700;position:relative;z-index:1;}
+    .themebtn{position:fixed;top:16px;right:64px;z-index:5;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;
+      background:#fff;box-shadow:0 6px 16px rgba(190,40,70,.18);font-size:19px;}
+    .setbtn{position:fixed;top:16px;right:112px;z-index:5;width:40px;height:40px;border-radius:50%;cursor:pointer;background:#fff;box-shadow:0 6px 16px rgba(190,40,70,.18);display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;}
+    .setbtn:active{transform:scale(.9);}
+    html[data-theme="dark"] .setbtn{background:#241B18;box-shadow:0 6px 16px rgba(0,0,0,.4);}
+    .themebtn:active{transform:scale(.9);}
+    html[data-theme="dark"] body{background:#15100F;color:#F7EEEA;}
+    html[data-theme="dark"] .hello{color:#B8A39B;}
+    html[data-theme="dark"] footer{color:#7C6A6E;}
+    html[data-theme="dark"] .bg i{opacity:.3;}
+    html[data-theme="dark"] .themebtn{background:#241B18;box-shadow:0 6px 16px rgba(0,0,0,.4);}
+    /* Chuông thông báo */
+    .bellbtn{position:fixed;top:16px;right:16px;z-index:5;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;background:#fff;box-shadow:0 6px 16px rgba(190,40,70,.18);display:flex;align-items:center;justify-content:center;font-size:19px;padding:0;}
+    .bellbtn:active{transform:scale(.9);}
+    .belldot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#FF2D55;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(255,45,85,.5);}
+    .bellpop{position:fixed;top:64px;right:16px;z-index:6;width:min(320px,calc(100vw - 32px));box-sizing:border-box;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 18px 44px rgba(120,20,40,.22);opacity:0;transform:translateY(-8px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .18s,transform .18s;}
+    .bellpop.show{opacity:1;transform:none;pointer-events:auto;}
+    .bellpop::before{content:"";position:absolute;top:-6px;right:20px;width:13px;height:13px;background:#fff;transform:rotate(45deg);border-radius:3px;}
+    .bellhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;}
+    .bellpop h4{margin:0;font-family:"Fredoka",sans-serif;font-size:15px;font-weight:700;color:#2B1A22;}
+    .markall{border:none;background:transparent;color:#FF2D55;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;padding:4px 8px;border-radius:8px;white-space:nowrap;}
+    .markall:hover{background:#FFF2EC;}
+    html[data-theme="dark"] .markall{color:#FF6B82;}
+    html[data-theme="dark"] .markall:hover{background:#2E2320;}
+    .nitem{display:flex;gap:11px;align-items:flex-start;padding:10px;border-radius:12px;text-decoration:none;color:inherit;transition:background .12s;}
+    .nitem+.nitem{margin-top:2px;}
+    .nitem:hover{background:#FFF2EC;}
+    .nitem.read{opacity:.5;}
+    .nitem.read .ni-t{font-weight:700;}
+    .ni-ic{font-size:20px;line-height:1.25;flex-shrink:0;}
+    .ni-tx{display:flex;flex-direction:column;min-width:0;}
+    .ni-t{display:block;font-size:13.5px;font-weight:800;color:#2B1A22;}
+    .ni-d{display:block;font-size:12px;font-weight:700;color:#8A7A80;margin-top:2px;}
+    .nempty{font-size:12.5px;font-weight:700;color:#A48E96;text-align:center;padding:16px 6px;}
+    html[data-theme="dark"] .bellbtn{background:#241B18;box-shadow:0 6px 16px rgba(0,0,0,.4);}
+    html[data-theme="dark"] .bellpop,html[data-theme="dark"] .bellpop::before{background:#241B18;}
+    html[data-theme="dark"] .bellpop{box-shadow:0 18px 44px rgba(0,0,0,.5);}
+    html[data-theme="dark"] .bellpop h4{color:#F7EEEA;}
+    html[data-theme="dark"] .nitem:hover{background:#2E2320;}
+    html[data-theme="dark"] .ni-t{color:#F7EEEA;}
+    html[data-theme="dark"] .ni-d{color:#B8A39B;}
+    html[data-theme="dark"] .nempty{color:#B8A39B;}
+  </style>
+  <script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+  <a id="setBtn" class="setbtn" href="tab4.html" aria-label="Cài đặt">⚙️</a>
+  <button id="bellBtn" class="bellbtn" onclick="toggleBell(event)" aria-label="Thông báo">🔔<span id="bellDot" class="belldot" style="display:none">0</span></button>
+  <div id="bellPop" class="bellpop">
+    <div class="bellhead"><h4>🔔 Thông báo</h4><button type="button" id="markAllBtn" class="markall" onclick="markAllRead(event)">Đọc hết</button></div>
+    <div id="bellList"></div>
+  </div>
+  <button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button>
+  <div class="bg"><i></i><i></i></div>
+  <div class="app">
+  <div class="head">
+    <div class="logo"><span>🧧</span><span class="g">Ví Tiền</span></div>
+    <div class="hello">Theo dõi chi tiêu, lì xì, ngân sách & tiết kiệm</div>
+  </div>
+
+  <div class="tabs">
+    <a class="tab t1" href="tab1.html">
+      <span class="ic">🏮</span><p>Tổng quan</p><small>Số dư & biểu đồ</small>
+    </a>
+    <a class="tab t2" href="tab2.html">
+      <span class="ic">💸</span><p>Thu chi</p><small>Sắm Tết, biếu quà…</small>
+    </a>
+    <a class="tab t3" href="tab3.html">
+      <span class="ic">🧧</span><p>Lì xì</p><small>Nhận & cho</small>
+    </a>
+    <a class="tab t5 wide" href="tab5.html">
+      <span class="ic">🐷</span><p>Tiết kiệm</p><small>Bỏ ống & mục tiêu để dành</small>
+    </a>
+
+    <div class="seclbl">Cuộc sống</div>
+
+    <a class="tab t6" href="work.html">
+      <span class="ic">💼</span><p>Đi làm</p><small>Phép · thông tin · lương</small>
+    </a>
+    <a class="tab t4" href="house.html">
+      <span class="ic">🏠</span><p>Tiền nhà</p><small>Thuê, điện nước & kỳ đóng</small>
+    </a>
+  </div>
+
+  <footer>© Lê Thị Ngọc Dung · Junnie</footer>
+  </div>
+
+  <script>
+    function themeGet(){ try{ return localStorage.getItem('tet-theme')==='dark'?'dark':'light'; }catch(e){ return 'light'; } }
+    function applyTheme(t){
+      document.documentElement.setAttribute('data-theme', t);
+      const b=document.getElementById('themeBtn'); if(b) b.textContent = t==='dark'?'☀️':'🌙';
+      const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', t==='dark'?'#15100F':'#FF2D55');
+    }
+    function toggleTheme(){ const t=themeGet()==='dark'?'light':'dark'; try{localStorage.setItem('tet-theme',t);}catch(e){} applyTheme(t); }
+    applyTheme(themeGet());
+
+    document.addEventListener('click', function(e){
+      const bp=document.getElementById('bellPop'), bb=document.getElementById('bellBtn');
+      if(bp.classList.contains('show') && !bp.contains(e.target) && !bb.contains(e.target)) bp.classList.remove('show');
+    });
+
+    /* ===== Thông báo ===== */
+    function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+    function getNotifs(){
+      let db; try{ db = JSON.parse(localStorage.getItem('tet-money-v1')||'{}'); }catch(e){ db={}; }
+      const tx = Array.isArray(db.tx) ? db.tx : [];
+      const deposits = (db.savings && Array.isArray(db.savings.deposits)) ? db.savings.deposits : [];
+      const out = [];
+      const now = new Date(); now.setHours(0,0,0,0);
+      const addMonths = (iso,m)=>{ const d=new Date(iso); d.setMonth(d.getMonth()+m); d.setHours(0,0,0,0); return d; };
+      const fmt = n => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + ' ₫';
+      deposits.forEach(d=>{
+        if(d.settled) return;
+        const mat = addMonths(d.open, d.termMonths);
+        const days = Math.round((mat - now) / 86400000);
+        const nm = d.name || 'Tiết kiệm';
+        if(days <= 0){
+          out.push({id:'dep-mat-'+d.id, ic:'🏦', t:'Sổ "'+nm+'" đã đến hạn', d:'Tất toán ngay để nhận lãi nhé', href:'tab5.html'});
+        } else if(days <= 7){
+          out.push({id:'dep-soon-'+d.id, ic:'⏰', t:'Sổ "'+nm+'" sắp đến hạn', d:'Còn '+days+' ngày nữa là hết hạn', href:'tab5.html'});
+        }
+      });
+      if(db.budget > 0){
+        const spent = tx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount, 0);
+        const pct = spent / db.budget * 100, thr = db.threshold || 80;
+        if(spent > db.budget){
+          out.push({id:'budget-over', ic:'🚨', t:'Đã vượt ngân sách', d:'Vượt '+fmt(spent-db.budget)+' so với hạn mức', href:'tab1.html'});
+        } else if(pct >= thr){
+          out.push({id:'budget-near', ic:'⚠️', t:'Ngân sách gần hết', d:'Đã dùng '+Math.round(pct)+'% — còn '+fmt(db.budget-spent), href:'tab1.html'});
+        }
+      } else if(tx.length){
+        out.push({id:'no-budget', ic:'💡', t:'Chưa đặt ngân sách Tết', d:'Đặt hạn mức để kiểm soát chi tiêu nhé', href:'tab1.html'});
+      }
+      const lixiIn = tx.filter(t=>t.category==='li-xi-nhan').reduce((s,t)=>s+t.amount, 0);
+      if(lixiIn > 0){
+        out.push({id:'lixi-in', ic:'🧧', t:'Lì xì đã nhận', d:'Tổng tiền mừng tuổi: '+fmt(lixiIn), href:'tab3.html'});
+      }
+      const settledCount = deposits.filter(d=>d.settled).length;
+      if(settledCount){
+        out.push({id:'settled', ic:'✅', t:settledCount+' sổ đã tất toán', d:'Xem lại lãi đã nhận trong Tiết kiệm', href:'tab5.html'});
+      }
+      const totalSpent = tx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount, 0);
+      if(totalSpent > 0){
+        out.push({id:'total-spent', ic:'📊', t:'Tổng chi tiêu Tết', d:'Bạn đã chi '+fmt(totalSpent)+' dịp Tết này', href:'tab1.html'});
+      }
+      const activeDeps = deposits.filter(d=>!d.settled);
+      const iForecast = activeDeps.reduce((s,d)=>s + d.principal*d.rate/100*d.termMonths/12, 0);
+      if(iForecast > 0){
+        out.push({id:'interest-forecast', ic:'💰', t:'Lãi tiết kiệm dự kiến', d:'+'+fmt(iForecast)+' từ '+activeDeps.length+' sổ đang gửi', href:'tab5.html'});
+      }
+      return out;
+    }
+    function getRead(){ try{ return JSON.parse(localStorage.getItem('tet-notif-read')||'[]'); }catch(e){ return []; } }
+    function setRead(a){ try{ localStorage.setItem('tet-notif-read', JSON.stringify(a)); }catch(e){} }
+    function markRead(id){
+      const r = getRead();
+      if(!r.includes(id)){ r.push(id); setRead(r); }
+      renderNotifs();
+    }
+    function markAllRead(e){ if(e) e.stopPropagation(); setRead(getNotifs().map(n=>n.id)); renderNotifs(); }
+    function renderNotifs(){
+      const list = getNotifs();
+      const ids = list.map(n=>n.id);
+      let read = getRead().filter(id=>ids.includes(id));  // dọn id không còn
+      setRead(read);
+      const unread = list.filter(n=>!read.includes(n.id)).length;
+      const dot = document.getElementById('bellDot');
+      if(unread){ dot.textContent = unread; dot.style.display = 'flex'; }
+      else { dot.style.display = 'none'; }
+      const mb = document.getElementById('markAllBtn');
+      if(mb) mb.style.display = unread ? 'inline-block' : 'none';
+      const box = document.getElementById('bellList');
+      box.innerHTML = list.length
+        ? list.map(n=>'<a class="nitem'+(read.includes(n.id)?' read':'')+'" href="'+n.href+'" onclick="markRead(\''+n.id+'\')"><span class="ni-ic">'+n.ic+'</span><span class="ni-tx"><span class="ni-t">'+esc(n.t)+'</span><span class="ni-d">'+esc(n.d)+'</span></span></a>').join('')
+        : '<div class="nempty">Không có thông báo nào 🎉<br>Mọi thứ đang ổn!</div>';
+    }
+    function toggleBell(e){ if(e) e.stopPropagation(); document.getElementById('bellPop').classList.toggle('show'); }
+    renderNotifs();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>

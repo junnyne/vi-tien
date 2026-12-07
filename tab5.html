@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0EA5E9">
+<title>Tiết kiệm — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .dep{background:var(--soft);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;}
+  .dep.done{opacity:.9;}
+  .dep-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;}
+  .dep-name{font-family:"Fredoka",sans-serif;font-weight:700;font-size:16px;color:var(--ink);}
+  .dep-badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+  .dep-badge.run{background:rgba(14,165,233,.14);color:#0C87C4;}
+  .dep-badge.done{background:rgba(18,183,106,.16);color:#0E9F63;}
+  .dep-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--muted);margin:4px 0;}
+  .dep-row b{color:var(--ink);}
+  .dep-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);}
+  .dep-tot .lb{font-size:12px;color:var(--muted);font-weight:700;}
+  .dep-tot .vl{font-family:"Fredoka",sans-serif;font-size:16px;font-weight:700;color:var(--green-d);text-align:right;}
+  .dep-acts{display:flex;gap:8px;margin-top:11px;}
+  .dep-acts button{flex:1;padding:10px;border:none;border-radius:13px;font-family:"Fredoka",sans-serif;font-weight:700;font-size:13.5px;cursor:pointer;transition:transform .12s;}
+  .dep-acts button:active{transform:scale(.96);}
+  .b-settle{background:linear-gradient(135deg,#0EA5E9,#2DD4BF);color:#fff;flex:2;}
+  .b-del{background:var(--card);color:var(--primary-d);border:1.5px solid var(--line);}
+  .preview{background:rgba(14,165,233,.07);border:1.5px dashed rgba(14,165,233,.4);border-radius:14px;padding:12px 14px;margin:6px 0 2px;}
+  .preview .r{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--muted);margin:3px 0;}
+  .preview .r b{color:#0C87C4;}
+  .preview .r.big b{color:var(--green-d);font-size:15px;}
+  .savtot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;
+    background:linear-gradient(135deg,rgba(14,165,233,.1),rgba(45,212,191,.12));border:1.5px solid rgba(14,165,233,.28);}
+  .savtot-l{display:flex;flex-direction:column;gap:2px;}
+  .savtot-k{font-size:14px;font-weight:800;color:var(--ink);}
+  .savtot-h{font-size:11.5px;font-weight:700;color:var(--muted);}
+  .savtot-v{font-family:"Fredoka",sans-serif;font-weight:700;font-size:23px;color:#0C87C4;white-space:nowrap;}
+  html[data-theme="dark"] .savtot-v{color:#38BDF8;}
+</style>
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>🏦 Sổ tiết kiệm</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="card hero save">
+    <span class="mai">🏦</span>
+    <div class="lbl">Tổng gốc đang gửi</div>
+    <div class="big" id="total">0 ₫</div>
+    <div class="sub" id="sub">Chưa có sổ nào — mở sổ bên dưới nhé!</div>
+  </div>
+
+  <div class="duo">
+    <div class="stat grn"><div class="k">💰 Gốc đang gửi</div><div class="v in" id="sGoc">0 ₫</div></div>
+    <div class="stat sky"><div class="k">📈 Lãi dự kiến</div><div class="v" id="sLai" style="color:#0C87C4">0 ₫</div></div>
+  </div>
+
+  <div class="card savtot">
+    <div class="savtot-l"><span class="savtot-k">🎁 Tổng nhận khi tất toán</span><span class="savtot-h">Gốc + lãi dự kiến</span></div>
+    <div class="savtot-v" id="sTong">0 ₫</div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Mở sổ tiết kiệm</h3>
+    <label class="f">Tên sổ (tuỳ chọn)</label>
+    <input id="name" placeholder="VD: Sổ Tết, Để dành mua xe…" autocomplete="off">
+    <label class="f">Số tiền gửi (₫)</label>
+    <input id="amt" inputmode="numeric" placeholder="VD: 10.000.000" autocomplete="off">
+    <label class="f">Lãi suất (%/năm)</label>
+    <input id="rate" inputmode="decimal" placeholder="VD: 5.5" autocomplete="off">
+    <label class="f">Kỳ hạn</label>
+    <select id="term">
+      <option value="1">1 tháng</option>
+      <option value="3">3 tháng</option>
+      <option value="6" selected>6 tháng</option>
+      <option value="9">9 tháng</option>
+      <option value="12">12 tháng</option>
+      <option value="18">18 tháng</option>
+      <option value="24">24 tháng</option>
+      <option value="36">36 tháng</option>
+    </select>
+    <label class="f">Ngày gửi</label>
+    <input id="open" type="date">
+    <div id="preview" class="preview" style="display:none"></div>
+    <div style="height:14px"></div>
+    <button class="btn" id="openBtn" style="background:linear-gradient(135deg,#0EA5E9,#2DD4BF)" onclick="openBook()">Mở sổ 🏦</button>
+  </div>
+
+  <div class="card">
+    <h3>🧾 Sổ tiết kiệm của bạn</h3>
+    <div class="seg" id="savSeg">
+      <button data-v="active" class="on">⏳ Đang gửi (<span id="cActive">0</span>)</button>
+      <button data-v="expired">⏰ Đã hết hạn (<span id="cExpired">0</span>)</button>
+    </div>
+    <div id="list" class="scrolly" style="max-height:560px"></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a href="tab1.html"><span class="ti">🏮</span>Tổng quan</a>
+  <a href="tab2.html"><span class="ti">💸</span>Thu chi</a>
+  <a href="tab3.html"><span class="ti">🧧</span>Lì xì</a>
+  <a href="tab5.html" class="on"><span class="ti">🐷</span>Tiết kiệm</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+let db = load();
+let savView = 'active';
+const todayISO = new Date().toISOString().slice(0,10);
+const amtEl = document.getElementById('amt');
+const rateEl = document.getElementById('rate');
+const termEl = document.getElementById('term');
+const openEl = document.getElementById('open');
+const nameEl = document.getElementById('name');
+openEl.value = todayISO;
+
+amtEl.addEventListener('input', e=>{ e.target.value = groupDigits(e.target.value); });
+
+function fdate(d){ return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`; }
+function addMonths(iso, m){ const d = new Date(iso); d.setMonth(d.getMonth()+m); return d; }
+function termInterest(dep){ return dep.principal * dep.rate/100 * dep.termMonths/12; }
+function daysBetween(a, b){ return Math.max(0, Math.round((b - a) / 86400000)); }
+
+function updatePreview(){
+  const principal = +amtEl.value.replace(/\D/g,'');
+  const rate = parseFloat((rateEl.value||'').replace(',','.')) || 0;
+  const term = +termEl.value;
+  const open = openEl.value || todayISO;
+  const pv = document.getElementById('preview');
+  if(!principal){ pv.style.display='none'; return; }
+  pv.style.display='block';
+  const interest = principal * rate/100 * term/12;
+  const mat = addMonths(open, term);
+  pv.innerHTML =
+    `<div class="r"><span>Ngày hết hạn</span><b>${fdate(mat)}</b></div>`+
+    `<div class="r"><span>Tiền lãi (${term} tháng)</span><b>+${fmt(interest)}</b></div>`+
+    `<div class="r big"><span>Nhận khi hết hạn</span><b>${fmt(principal + interest)}</b></div>`;
+}
+[amtEl, rateEl, termEl, openEl].forEach(el => el.addEventListener('input', updatePreview));
+termEl.addEventListener('change', updatePreview);
+
+function openBook(){
+  const principal = +amtEl.value.replace(/\D/g,'');
+  if(!principal){ toast('Nhập số tiền gửi nhé!'); return; }
+  const rate = parseFloat((rateEl.value||'').replace(',','.')) || 0;
+  db.savings.deposits.unshift({
+    id:'d'+Date.now(), name:nameEl.value.trim(), principal, rate,
+    termMonths:+termEl.value, open:openEl.value||todayISO, settled:false
+  });
+  saveDB(db);
+  amtEl.value=''; rateEl.value=''; nameEl.value=''; openEl.value=todayISO; openEl.dispatchEvent(new Event('change'));
+  updatePreview(); render();
+  toast('Đã mở sổ tiết kiệm 🏦');
+}
+
+function settle(id){
+  const dep = db.savings.deposits.find(x=>x.id===id); if(!dep) return;
+  const now = new Date(), mat = addMonths(dep.open, dep.termMonths);
+  const early = now < mat;
+  const msg = early
+    ? 'Tất toán TRƯỚC hạn — lãi tính theo số ngày thực gửi (thường thấp hơn lãi kỳ hạn). Tiếp tục?'
+    : 'Tất toán sổ này? Bạn nhận đủ gốc + lãi kỳ hạn.';
+  confirmBox(msg, function(){
+    let interest;
+    if(!early) interest = termInterest(dep);
+    else interest = dep.principal * dep.rate/100 * daysBetween(new Date(dep.open), now)/365;
+    dep.settled = true;
+    dep.settleDate = now.toISOString().slice(0,10);
+    dep.settleInterest = Math.round(interest);
+    dep.settleAmount = Math.round(dep.principal + interest);
+    saveDB(db); render();
+    toast('Đã tất toán ✅ Nhận ' + fmt(dep.settleAmount));
+  }, {emoji:'🏦', title:'Tất toán sổ?', ok:'Tất toán'});
+}
+
+function delDep(id){
+  confirmBox('Xoá sổ tiết kiệm này? Không thể hoàn tác.', function(){
+    db.savings.deposits = db.savings.deposits.filter(x=>x.id!==id);
+    saveDB(db); render(); toast('Đã xoá');
+  }, {emoji:'🗑️', title:'Xoá sổ?', ok:'Xoá', danger:true});
+}
+
+function render(){
+  const deps = db.savings.deposits;
+  const active = deps.filter(d=>!d.settled);
+  const pActive = active.reduce((s,d)=>s+d.principal, 0);
+  const iActive = active.reduce((s,d)=>s+termInterest(d), 0);
+  document.getElementById('total').textContent = fmt(pActive);
+  document.getElementById('sGoc').textContent = fmt(pActive);
+  document.getElementById('sLai').textContent = fmt(iActive);
+  document.getElementById('sTong').textContent = fmt(pActive + iActive);
+  document.getElementById('sub').textContent = active.length
+    ? `${active.length} sổ đang gửi · lãi dự kiến +${fmt(iActive)}`
+    : (deps.length ? 'Tất cả sổ đã tất toán 🎉' : 'Chưa có sổ nào — mở sổ bên dưới nhé!');
+
+  const now = new Date();
+  const isExpired = d => d.settled || now >= addMonths(d.open, d.termMonths);
+  const expiredList = deps.filter(isExpired);
+  const activeList = deps.filter(d=>!isExpired(d));
+  document.getElementById('cActive').textContent = activeList.length;
+  document.getElementById('cExpired').textContent = expiredList.length;
+
+  const box = document.getElementById('list');
+  const shown = savView==='expired' ? expiredList : activeList;
+  if(!shown.length){
+    box.innerHTML = `<div class="empty"><span class="em">🏦</span>${
+      !deps.length ? 'Chưa có sổ tiết kiệm nào.<br>Dùng ô "Mở sổ" ở trên.'
+      : savView==='expired' ? 'Chưa có sổ nào hết hạn.' : 'Chưa có sổ nào đang gửi.'
+    }</div>`;
+    return;
+  }
+  box.innerHTML = shown.map(d=>{
+    const open = new Date(d.open), mat = addMonths(d.open, d.termMonths);
+    if(d.settled){
+      return `<div class="dep done">
+        <div class="dep-h"><span class="dep-name">${esc(d.name||'Sổ tiết kiệm')}</span><span class="dep-badge done">✅ Đã tất toán</span></div>
+        <div class="dep-row"><span>Gốc</span><b>${fmt(d.principal)}</b></div>
+        <div class="dep-row"><span>Lãi suất · Kỳ hạn</span><b>${d.rate}%/năm · ${d.termMonths} tháng</b></div>
+        <div class="dep-row"><span>Gửi ${fdate(open)}</span><b>Tất toán ${fdate(new Date(d.settleDate))}</b></div>
+        <div class="dep-row"><span>Tiền lãi nhận</span><b style="color:var(--green-d)">+${fmt(d.settleInterest)}</b></div>
+        <div class="dep-tot"><span class="lb">Tổng đã nhận</span><span class="vl">${fmt(d.settleAmount)}</span></div>
+        <div class="dep-acts"><button class="b-del" onclick="delDep('${d.id}')">🗑️ Xoá sổ</button></div>
+      </div>`;
+    }
+    const now = new Date();
+    const totalDays = daysBetween(open, mat) || 1;
+    const elapsed = Math.min(totalDays, daysBetween(open, now));
+    const pct = Math.round(elapsed / totalDays * 100);
+    const interest = termInterest(d);
+    const matured = now >= mat;
+    return `<div class="dep">
+      <div class="dep-h"><span class="dep-name">${esc(d.name||'Sổ tiết kiệm')}</span><span class="dep-badge run">${matured?'⏰ Đã đến hạn':'⏳ Đang gửi'}</span></div>
+      <div class="dep-row"><span>Gốc</span><b>${fmt(d.principal)}</b></div>
+      <div class="dep-row"><span>Lãi suất · Kỳ hạn</span><b>${d.rate}%/năm · ${d.termMonths} tháng</b></div>
+      <div class="dep-row"><span>Gửi ${fdate(open)}</span><b>Hết hạn ${fdate(mat)}</b></div>
+      <div class="mini" style="margin:8px 0 5px"><i style="width:${pct}%;background:linear-gradient(90deg,#0EA5E9,#22D3EE)"></i></div>
+      <div class="dep-row" style="margin-top:0"><span>Đã gửi ${pct}% kỳ hạn</span><span>${matured?'Nhận đủ lãi ✅':''}</span></div>
+      <div class="dep-tot"><span class="lb">Nhận khi hết hạn</span><span class="vl">+${fmt(interest)} → ${fmt(d.principal + interest)}</span></div>
+      <div class="dep-acts">
+        <button class="b-settle" onclick="settle('${d.id}')">🏦 Tất toán</button>
+        <button class="b-del" onclick="delDep('${d.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.querySelectorAll('#savSeg button').forEach(b=>b.onclick=()=>{
+  savView = b.dataset.v;
+  document.querySelectorAll('#savSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  render();
+});
+
+updatePreview();
+render();
+enhanceSelect(document.getElementById('term'));
+enhanceDate(document.getElementById('open'));
+</script>
+</body>
+</html>

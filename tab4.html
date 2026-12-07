@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>Cài đặt — Ví Tiền</title>
+<link rel="icon" href="icon-513.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<div class="top"><a class="back" href="index.html">🏠</a><h1>⚙️ Cài đặt</h1><button id="themeBtn" class="themebtn" onclick="toggleTheme()">🌙</button></div>
+<div class="wrap">
+
+  <div class="card">
+    <h3>💾 Dữ liệu</h3>
+    <p class="hint" style="margin:0 0 12px">Dữ liệu lưu riêng trên máy bạn, không gửi đi đâu cả.</p>
+    <button class="btn ghost" onclick="exportData()" style="margin-bottom:10px">⬇️ Xuất file sao lưu (.json)</button>
+    <label class="btn ghost" style="display:block;text-align:center;margin-bottom:10px;cursor:pointer">
+      ⬆️ Nhập lại từ file sao lưu
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </label>
+    <button class="btn danger" onclick="resetAll()">🗑️ Xoá toàn bộ dữ liệu</button>
+  </div>
+
+  <div class="card">
+    <h3>ℹ️ Về ứng dụng</h3>
+    <p class="hint" style="margin:0;line-height:1.7">Ví Tiền giúp bạn theo dõi sắm Tết, biếu quà, lì xì, ngân sách & tiết kiệm trong dịp Tết.
+    Mở trên điện thoại rồi chọn <b style="color:var(--primary-d)">"Thêm vào màn hình chính"</b> để cài như app thật, chạy cả khi offline.
+    Chúc bạn một năm mới an khang thịnh vượng! 🎋🌸</p>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a href="tab1.html"><span class="ti">🏮</span>Tổng quan</a>
+  <a href="tab2.html"><span class="ti">💸</span>Thu chi</a>
+  <a href="tab3.html"><span class="ti">🧧</span>Lì xì</a>
+  <a href="tab5.html"><span class="ti">🐷</span>Tiết kiệm</a>
+</nav>
+
+<script src="shared.js"></script>
+<script>
+let db = load();
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'vi-tet-saoluu.json'; a.click();
+  toast('Đã xuất file sao lưu');
+}
+function importData(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || !Array.isArray(d.tx)) throw 0;
+      localStorage.setItem('tet-money-v1', JSON.stringify(d));
+      db = load();
+      saveDB(db);
+      toast('Đã nhập dữ liệu ✅');
+    }catch(e){ toast('File không hợp lệ ❌'); }
+  };
+  r.readAsText(f); ev.target.value='';
+}
+function resetAll(){
+  confirmBox('Xoá toàn bộ dữ liệu (chi tiêu, tiết kiệm, đi làm, tiền nhà)? Không thể hoàn tác.', function(){
+    try{ localStorage.removeItem('tet-money-v1'); localStorage.removeItem('tet-notif-read'); }catch(e){}
+    db = load();
+    saveDB(db);
+    toast('Đã xoá sạch');
+  }, {emoji:'🗑️', title:'Xoá toàn bộ?', ok:'Xoá hết', danger:true});
+}
+</script>
+</body>
+</html>
