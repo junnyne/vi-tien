@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>try{if(localStorage.getItem('tet-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script src="lock.js"></script>
 </head>
 <body>
 <div class="bg"><i></i><i></i></div>
@@ -26,6 +27,12 @@
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
     </label>
     <button class="btn danger" onclick="resetAll()">🗑️ Xoá toàn bộ dữ liệu</button>
+  </div>
+
+  <div class="card">
+    <h3>🔒 Khoá ứng dụng</h3>
+    <p class="hint" style="margin:0 0 12px;line-height:1.6">Đặt mã PIN 6 số để mở app — lớp che cơ bản tránh người khác vô tình xem (không mã hoá dữ liệu). <b>Quên PIN sẽ phải xoá dữ liệu trang để mở lại</b>, nên nhớ kỹ hoặc sao lưu trước.</p>
+    <div id="lockUI"></div>
   </div>
 
   <div class="card">
@@ -68,10 +75,46 @@ function importData(ev){
   };
   r.readAsText(f); ev.target.value='';
 }
+/* ===== Khoá PIN ===== */
+function renderLock(){
+  const el = document.getElementById('lockUI');
+  if(window.VTLock && VTLock.enabled()){
+    el.innerHTML =
+      '<div style="background:var(--soft);border-radius:12px;padding:11px 15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span>Trạng thái</span><b style="color:#0E9F63">✅ Đang bật</b></div>'+
+      '<button class="btn ghost" onclick="changePin()" style="margin-bottom:10px">Đổi mã PIN</button>'+
+      '<button class="btn danger" onclick="offPin()">Tắt khoá</button>';
+  } else {
+    el.innerHTML =
+      '<label class="f">Mã PIN mới (6 số)</label><input id="pin1" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">'+
+      '<label class="f">Nhập lại</label><input id="pin2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">'+
+      '<div style="height:12px"></div>'+
+      '<button class="btn" onclick="onPin()">Bật khoá 🔒</button>';
+  }
+}
+const validPin = p => /^\d{6}$/.test(p);
+async function onPin(){
+  const a = document.getElementById('pin1').value, b = document.getElementById('pin2').value;
+  if(!validPin(a)){ toast('PIN phải là 6 chữ số'); return; }
+  if(a !== b){ toast('Hai lần nhập chưa khớp'); return; }
+  await VTLock.set(a); toast('Đã bật khoá 🔒'); renderLock();
+}
+function changePin(){
+  document.getElementById('lockUI').innerHTML =
+    '<label class="f">Mã PIN mới (6 số)</label><input id="pin1" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">'+
+    '<label class="f">Nhập lại</label><input id="pin2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">'+
+    '<div style="height:12px"></div>'+
+    '<button class="btn" onclick="onPin()">Lưu mã mới</button>'+
+    '<button class="btn ghost" style="margin-top:10px" onclick="renderLock()">Huỷ</button>';
+}
+function offPin(){
+  confirmBox('Tắt khoá ứng dụng? App sẽ mở mà không cần PIN.', function(){ VTLock.clear(); toast('Đã tắt khoá 🔓'); renderLock(); }, {emoji:'🔓', title:'Tắt khoá?', ok:'Tắt', danger:true});
+}
+renderLock();
+
 function resetAll(){
   confirmBox('Xoá toàn bộ dữ liệu (chi tiêu, tiết kiệm, đi làm, tiền nhà)? Không thể hoàn tác.', function(){
-    try{ localStorage.removeItem('tet-money-v1'); localStorage.removeItem('tet-notif-read'); }catch(e){}
-    db = load();
+    try{ localStorage.removeItem('tet-money-v1'); localStorage.removeItem('tet-notif-read'); localStorage.removeItem('tet-lock'); }catch(e){}
+    db = load(); renderLock();
     saveDB(db);
     toast('Đã xoá sạch');
   }, {emoji:'🗑️', title:'Xoá toàn bộ?', ok:'Xoá hết', danger:true});

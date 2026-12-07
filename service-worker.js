@@ -1,7 +1,8 @@
-const CACHE_NAME = "viTet-v65";
+const CACHE_NAME = "viTet-v67";
 const ASSETS = [
   "./",
   "./index.html",
+  "./lock.js",
   "./tab1.html",
   "./tab2.html",
   "./tab3.html",
