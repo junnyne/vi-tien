@@ -210,6 +210,9 @@ html[data-theme="dark"] .sel-opt.on{background:rgba(255,107,130,.16);}
 /* Lịch chọn ngày */
 .sel.dt.open .sel-ch{transform:none;}
 .dt-pop{padding:12px;max-height:none;display:flex;flex-direction:column;min-height:384px;}
+/* Lịch chọn ngày: hiện xuống dòng (in-flow) để không bị cắt ở đáy màn hình */
+.sel.dt .dt-pop{position:relative;top:auto;left:auto;right:auto;display:none;opacity:1;transform:none;pointer-events:auto;margin-top:8px;}
+.sel.dt.open .dt-pop{display:flex;}
 .dt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .dt-head b{font-weight:800;color:var(--ink);font-size:15px;}
 .dt-title{border:none;background:transparent;font-family:inherit;font-weight:800;color:var(--ink);font-size:15px;cursor:pointer;padding:6px 12px;border-radius:10px;transition:background .12s;}
